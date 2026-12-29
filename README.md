@@ -1,6 +1,6 @@
 # osm-weekly
 
-A weekly copy of a few OpenStreetMap extracts, for programs that cannot reach the original.
+A copy, renewed twice a week, of a few OpenStreetMap extracts, for programs that cannot reach the original.
 
 - **The newest files:** `https://github.com/omrihar/osm-weekly/releases/latest/download/<area>.osm.pbf`,
   and the MD5 at the same address with `.md5` added. For example `israel-and-palestine.osm.pbf`.

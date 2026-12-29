@@ -4,12 +4,16 @@
 set -euo pipefail
 
 KEPT=4
-ask() { curl --fail --silent --show-error --location --proto '=https' --retry 3 --retry-delay 60 \
+ask() { curl --fail --silent --show-error --location --proto '=https' --retry 3 --retry-delay 60 --retry-connrefused \
   --user-agent 'osm-weekly/1.0' "$@"; }
 
 mapfile -t areas < areas.txt
 today=$(date -u +%F)
-if gh release view "$today" >/dev/null 2>&1; then echo "$today is here already"; exit 0; fi
+# A run cut off in the middle leaves a draft, which is no release: it is made anew.
+case $(gh release view "$today" --json isDraft --jq .isDraft 2>/dev/null || true) in
+  false) echo "$today is here already"; exit 0 ;;
+  true) gh release delete "$today" --yes ;;
+esac
 
 cd "$(mktemp -d)"
 notes="Unchanged from Geofabrik. © OpenStreetMap contributors, ODbL 1.0."

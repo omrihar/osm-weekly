@@ -1,0 +1,28 @@
+name: Renew
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: renew
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash renew.sh
+      # GitHub stops the schedule of a project in which nothing is committed for 60 days.
+      - name: Note the day
+        run: |
+          date -u +%F > last-run.txt
+          git add last-run.txt
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m 'Note the day of the last run'
+          git push --quiet
